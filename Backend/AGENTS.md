@@ -37,7 +37,7 @@ All routes use `/api/v1`:
 - `InterviewCalendarController`: list all interview rounds, including job and company context, at `GET /interviews` for the calendar and interviews views.
 - `JobListingController`: extract public listing details for the Add Job form with `POST /job-listings/autofill`. Use OpenAI Responses API web search and strict structured output (`text.format`); keep extraction in the service layer.
 - `ApplicationActivityController`: timeline `/jobs/{jobId}/activities`.
-- `CoverLetterController`: generation/CRUD `/cover-letters`; save/list `/jobs/{jobId}/cover-letters`.
+- `CoverLetterController`: temporary cold-email chat generation `/cover-letters/generate`; chat and drafts are not persisted.
 - `UserProfileController`: read/upsert `/profile`.
 - `DashboardController`: summary, deadlines, interviews, activities `/dashboard/*`.
 
@@ -58,6 +58,7 @@ Use auto-generated integer (`INT`) IDs for `Company.id`, `Job.id`, and child `jo
 - **Company:** `companyName` required `VARCHAR`; `about` is `TEXT`.
 - **Job:** required `jobTitle` (`VARCHAR`), `jobDescription` (`TEXT`), `appliedStatus` (enum stored as string), `appliedDate`/`deadline` (`LocalDate`/`DATE`), and required company FK.
 - **Note / CoverLetter:** note and letter content use `TEXT`; each has a job FK.
+- The copy-only recruiter email chat does not create `CoverLetter` rows; use that table only if persistent saved letters are approved separately.
 - **InterviewRound:** generated UUID primary key, integer `job_id` foreign key, required round name/status/scheduled time/duration, and nullable `meeting_url` (`VARCHAR(2048)`). Use `Instant` stored as UTC `DATETIME(6)` for `scheduledAt`; validate `durationMinutes` from 1 through 1440 and validate a supplied meeting URL. `JobCreateRequest` may include an `interviewRounds` array; save those rounds with the job in the same transaction. Include interview meeting links in API responses for calendar display.
 - **Activity:** occurrence times use `Instant` stored as UTC `DATETIME(6)`.
 - **UserProfile:** one profile record; `fullName` is required, other profile content may be `TEXT`.
@@ -74,4 +75,4 @@ No Git history exists. Use imperative commits (e.g. `feat(job): add filters`); s
 
 ## Security & Project Instructions
 
-Keep DB/GPT credentials in environment variables. Job autofill reads `OPENAI_API_KEY` and optional `OPENAI_MODEL` (default `gpt-4.1-mini`); the key stays server-side and is read at backend startup, so restart Spring Boot after changing it. Never place provider keys in React code, tracked files, logs, or chat. The local `.vscode/settings.json` is Git-ignored; keep real secrets local. No auth. Follow `project_scope.md`; API: `/api/v1`.
+Keep DB/GPT credentials in environment variables. Job autofill and cold-email generation read `OPENAI_API_KEY` and optional `OPENAI_MODEL` (default `gpt-4.1-mini`); the key stays server-side and is read at backend startup, so restart Spring Boot after changing it. Never place provider keys in React code, tracked files, logs, or chat. The local `.vscode/settings.json` is Git-ignored; keep real secrets local. No auth. Follow `project_scope.md`; API: `/api/v1`.

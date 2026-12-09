@@ -23,7 +23,7 @@ import lombok.Setter;
 @Table(name = "notes", indexes = @Index(name = "idx_notes_job", columnList = "job_id"))
 @Getter
 @Setter
-@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@NoArgsConstructor(access = AccessLevel.PUBLIC)
 public class Note extends AuditedEntity {
 
     @Id
