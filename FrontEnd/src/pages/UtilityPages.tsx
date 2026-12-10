@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
-import { BarChart3, CalendarDays, FileText, NotebookPen, Settings2, UserRound, Video } from 'lucide-react'
+import { Link, useOutletContext } from 'react-router-dom'
+import { BarChart3, CalendarDays, Settings2, UserRound, Video } from 'lucide-react'
 import { listAllJobs, type Job } from '../lib/api'
 import { statusLabels, statuses } from '../lib/utils'
 import { BackendUnavailable, ErrorState, Loading } from '../components/Feedback'
@@ -8,16 +8,14 @@ import { Button } from '../components/ui/button'
 
 const sections = {
   interviews: { title: 'Interviews', eyebrow: 'PREPARE WITH CONFIDENCE', text: 'Your interview schedule and round details will live here.', icon: Video, area: 'Interview scheduling' },
-  notes: { title: 'Notes', eyebrow: 'KEEP CONTEXT CLOSE', text: 'Capture recruiter follow-ups, role research and interview preparation.', icon: NotebookPen, area: 'Notes' },
   calendar: { title: 'Calendar', eyebrow: 'PLAN WHAT’S NEXT', text: 'See deadlines and scheduled interview rounds on one calendar.', icon: CalendarDays, area: 'Interview calendar' },
-  letters: { title: 'Cover letters', eyebrow: 'TAILOR YOUR APPLICATION', text: 'Draft and save a cover letter for each opportunity.', icon: FileText, area: 'Cover letter management' },
   profile: { title: 'Candidate profile', eyebrow: 'YOUR CAREER PROFILE', text: 'Keep your background ready for tailored application materials.', icon: UserRound, area: 'Candidate profile' },
 }
 
 export function PlannedPage({ kind }: { kind: keyof typeof sections }) {
   const page = sections[kind]
   const Icon = page.icon
-  return <div className="content-page"><section className="page-heading-row"><div><div className="eyebrow">{page.eyebrow}</div><h1>{page.title}</h1><p className="page-subtitle">{page.text}</p></div><Button variant="outline" disabled><Icon size={16} /> {kind === 'interviews' ? 'Add round' : kind === 'notes' ? 'New note' : 'Coming soon'}</Button></section><section className="panel unavailable-page-panel"><div className="unavailable-art"><Icon size={27} /></div><h2>{page.title} workspace</h2><p>{page.text}</p><BackendUnavailable area={page.area} /></section></div>
+  return <div className="content-page"><section className="page-heading-row"><div><div className="eyebrow">{page.eyebrow}</div><h1>{page.title}</h1><p className="page-subtitle">{page.text}</p></div><Button variant="outline" disabled><Icon size={16} /> Coming soon</Button></section><section className="panel unavailable-page-panel"><div className="unavailable-art"><Icon size={27} /></div><h2>{page.title} workspace</h2><p>{page.text}</p><BackendUnavailable area={page.area} /></section></div>
 }
 
 export function ReportsPage() {
@@ -44,5 +42,5 @@ export function ReportsPage() {
 
 export function SettingsPage() {
   const { darkMode, setDarkMode } = useOutletContext<{ darkMode: boolean; setDarkMode: (dark: boolean) => void }>()
-  return <div className="content-page"><section className="page-heading-row"><div><div className="eyebrow">MAKE IT YOURS</div><h1>Settings</h1><p className="page-subtitle">Personal preferences for your workspace.</p></div><Settings2 size={22} className="panel-heading-icon" /></section><section className="panel settings-panel"><div><strong>Appearance</strong><span>Choose a theme for Track My Career.</span></div><div className="settings-theme-row"><span>{darkMode ? 'Dark theme' : 'Light theme'}</span><Button variant="outline" size="sm" onClick={() => setDarkMode(!darkMode)}>{darkMode ? 'Switch to light' : 'Switch to dark'}</Button></div><div className="settings-note">Your job and company data is stored in your local backend database. This app is configured for single-user use and does not require authentication.</div></section></div>
+  return <div className="content-page"><section className="page-heading-row"><div><div className="eyebrow">MAKE IT YOURS</div><h1>Settings</h1><p className="page-subtitle">Personal preferences for your workspace.</p></div><Settings2 size={22} className="panel-heading-icon" /></section><section className="panel settings-panel"><div><strong>Appearance</strong><span>Choose a theme for Track My Career.</span></div><div className="settings-theme-row"><span>{darkMode ? 'Dark theme' : 'Light theme'}</span><Button variant="outline" size="sm" onClick={() => setDarkMode(!darkMode)}>{darkMode ? 'Switch to light' : 'Switch to dark'}</Button></div><div className="settings-theme-row"><span>Workspace account</span><Link className="button button-outline" to="/signout" replace>Sign out</Link></div></section></div>
 }
