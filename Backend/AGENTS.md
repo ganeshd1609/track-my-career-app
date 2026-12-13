@@ -16,7 +16,7 @@ Require Java 21/`JAVA_HOME`; configure MySQL through `DB_URL`, `DB_USERNAME`, an
 
 Run frontend Bun commands from the frontend package root.
 
-Import `postman/TrackMyCareer-Jobs.postman_collection.json` to exercise the Job API. Set its `companyId` and `jobId` variables as needed.
+Import `postman/TrackMyCareer-Jobs.postman_collection.json` to exercise the Job API. Use a signed-in user's bearer access token and that user's `companyId` and `jobId`. Never export tokens with a collection.
 
 ## Coding Style & Naming Conventions
 
@@ -75,4 +75,4 @@ No Git history exists. Use imperative commits (e.g. `feat(job): add filters`); s
 
 ## Security & Project Instructions
 
-Keep DB/GPT credentials in environment variables. Job autofill and cold-email generation read `OPENAI_API_KEY` and optional `OPENAI_MODEL` (default `gpt-4.1-mini`); the key stays server-side and is read at backend startup, so restart Spring Boot after changing it. Never place provider keys in React code, tracked files, logs, or chat. The local `.vscode/settings.json` is Git-ignored; keep real secrets local. No auth. Follow `project_scope.md`; API: `/api/v1`.
+Keep DB/GPT credentials in environment variables. Job autofill and cold-email generation read `OPENAI_API_KEY` and optional `OPENAI_MODEL` (default `gpt-4.1-mini`); the key stays server-side and is read at backend startup, so restart Spring Boot after changing it. Never place provider secrets in React code, tracked files, logs, or chat. The local `.vscode/settings.json` is Git-ignored; keep real secrets local. Supabase Auth establishes identity; derive ownership from the verified JWT subject, never a request parameter. Scope all application queries and writes to the current account. Legacy unassigned records must stay inaccessible. Future profile, dashboard and timeline endpoints must also enforce ownership; do not expose the legacy singleton profile. Follow `project_scope.md`; API: `/api/v1`.

@@ -14,13 +14,17 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Entity
-@Table(name = "companies", indexes = @Index(name = "idx_companies_name", columnList = "company_name"))
+@Table(name = "companies", indexes = {
+        @Index(name = "idx_companies_name", columnList = "company_name"),
+        @Index(name = "idx_companies_owner_name", columnList = "owner_id,company_name")
+})
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PUBLIC)
@@ -32,6 +36,9 @@ public class Company extends AuditedEntity {
     @Setter(AccessLevel.NONE)
     @Getter(AccessLevel.NONE)
     private Integer id;
+
+    @Column(name = "owner_id", updatable = false, columnDefinition = "BINARY(16)")
+    private UUID ownerId;
 
     public Integer getId() {
         return id;

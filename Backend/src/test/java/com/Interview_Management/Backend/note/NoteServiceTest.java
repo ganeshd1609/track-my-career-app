@@ -12,6 +12,8 @@ import com.Interview_Management.Backend.job.Job;
 import com.Interview_Management.Backend.job.JobRepository;
 import com.Interview_Management.Backend.note.dto.NoteRequest;
 import com.Interview_Management.Backend.service.NoteService;
+import com.Interview_Management.Backend.security.CurrentUser;
+import java.util.UUID;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -31,15 +33,18 @@ class NoteServiceTest {
     private Company company;
 
     private NoteService service;
+    @Mock private CurrentUser currentUser;
+    private final UUID owner = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
-        service = new NoteService(noteRepository, jobRepository);
+        when(currentUser.id()).thenReturn(owner);
+        service = new NoteService(noteRepository, jobRepository, currentUser);
     }
 
     @Test
     void createTrimsNoteAndIncludesJobAndCompanyContext() {
-        when(jobRepository.findById(12)).thenReturn(Optional.of(job));
+        when(jobRepository.findByIdAndCompany_OwnerId(12, owner)).thenReturn(Optional.of(job));
         when(job.getId()).thenReturn(12);
         when(job.getJobTitle()).thenReturn("Backend Engineer");
         when(job.getCompany()).thenReturn(company);
@@ -59,7 +64,7 @@ class NoteServiceTest {
 
     @Test
     void createRejectsUnknownJob() {
-        when(jobRepository.findById(12)).thenReturn(Optional.empty());
+        when(jobRepository.findByIdAndCompany_OwnerId(12, owner)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class,
                 () -> service.create(12, new NoteRequest("Remember to follow up")));

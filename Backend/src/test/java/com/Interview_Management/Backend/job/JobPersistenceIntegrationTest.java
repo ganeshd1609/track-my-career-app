@@ -8,6 +8,9 @@ import com.Interview_Management.Backend.company.Company;
 import com.Interview_Management.Backend.company.CompanyRepository;
 import com.Interview_Management.Backend.job.dto.JobCreateRequest;
 import com.Interview_Management.Backend.service.JobService;
+import com.Interview_Management.Backend.security.CurrentUser;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import static org.mockito.Mockito.when;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -17,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SpringBootTest
 @Transactional
 class JobPersistenceIntegrationTest {
+    @MockitoBean private CurrentUser currentUser;
 
     @Autowired
     private JobService jobService;
@@ -30,6 +34,9 @@ class JobPersistenceIntegrationTest {
     @Test
     void createPersistsJobAndReturnsGeneratedIdAndCompany() {
         Company company = new Company();
+        UUID owner = UUID.randomUUID();
+        when(currentUser.id()).thenReturn(owner);
+        company.setOwnerId(owner);
         company.setCompanyName("Job API Integration " + UUID.randomUUID());
         Company savedCompany = companyRepository.saveAndFlush(company);
 

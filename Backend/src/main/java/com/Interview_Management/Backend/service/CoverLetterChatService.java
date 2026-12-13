@@ -10,6 +10,7 @@ import com.Interview_Management.Backend.coverletter.dto.ColdEmailDraft;
 import com.Interview_Management.Backend.coverletter.dto.CoverLetterChatMessage;
 import com.Interview_Management.Backend.job.Job;
 import com.Interview_Management.Backend.job.JobRepository;
+import com.Interview_Management.Backend.security.CurrentUser;
 import java.util.List;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -21,7 +22,11 @@ public class CoverLetterChatService {
     private final JobRepository jobRepository;
     private final AiCoverLetterService aiCoverLetterService;
 
-    public CoverLetterChatService(JobRepository jobRepository, AiCoverLetterService aiCoverLetterService) {
+    private final CurrentUser currentUser;
+
+    public CoverLetterChatService(JobRepository jobRepository, AiCoverLetterService aiCoverLetterService,
+                                  CurrentUser currentUser) {
+        this.currentUser = currentUser;
         this.jobRepository = jobRepository;
         this.aiCoverLetterService = aiCoverLetterService;
     }
@@ -29,7 +34,7 @@ public class CoverLetterChatService {
     @Transactional(readOnly = true)
     public ColdEmailDraft generate(ColdEmailChatRequest request) {
         validateConversation(request.messages());
-        Job job = jobRepository.findById(request.jobId())
+        Job job = jobRepository.findByIdAndCompany_OwnerId(request.jobId(), currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found: " + request.jobId()));
 
         ColdEmailGenerationContext context = new ColdEmailGenerationContext(

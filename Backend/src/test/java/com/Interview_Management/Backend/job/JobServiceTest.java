@@ -14,6 +14,8 @@ import com.Interview_Management.Backend.company.Company;
 import com.Interview_Management.Backend.company.CompanyRepository;
 import com.Interview_Management.Backend.job.dto.JobCreateRequest;
 import com.Interview_Management.Backend.service.JobService;
+import com.Interview_Management.Backend.security.CurrentUser;
+import java.util.UUID;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,17 +34,20 @@ class JobServiceTest {
     private ApplicationActivityRepository activityRepository;
 
     private JobService service;
+    @Mock private CurrentUser currentUser;
+    private final UUID owner = UUID.randomUUID();
 
     @BeforeEach
     void setUp() {
-        service = new JobService(jobRepository, companyRepository, activityRepository);
+        service = new JobService(jobRepository, companyRepository, activityRepository, currentUser);
     }
 
     @Test
     void createDefaultsStatusAndRecordsCreationActivity() {
         Integer companyId = 42;
         Company company = org.mockito.Mockito.mock(Company.class);
-        when(companyRepository.findById(companyId)).thenReturn(Optional.of(company));
+        when(currentUser.id()).thenReturn(owner);
+        when(companyRepository.findByIdAndOwnerId(companyId, owner)).thenReturn(Optional.of(company));
         when(jobRepository.save(any(Job.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         var response = service.create(createRequest(companyId));
@@ -55,7 +60,8 @@ class JobServiceTest {
     @Test
     void createRejectsUnknownCompany() {
         Integer companyId = 42;
-        when(companyRepository.findById(companyId)).thenReturn(Optional.empty());
+        when(currentUser.id()).thenReturn(owner);
+        when(companyRepository.findByIdAndOwnerId(companyId, owner)).thenReturn(Optional.empty());
 
         assertThrows(ResourceNotFoundException.class, () -> service.create(createRequest(companyId)));
     }

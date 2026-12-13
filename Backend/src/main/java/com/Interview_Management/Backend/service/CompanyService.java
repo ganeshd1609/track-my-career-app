@@ -8,7 +8,7 @@ import com.Interview_Management.Backend.common.exception.ConflictException;
 import com.Interview_Management.Backend.common.exception.ResourceNotFoundException;
 import com.Interview_Management.Backend.job.JobRepository;
 import java.util.List;
-import org.springframework.data.domain.Sort;
+import com.Interview_Management.Backend.security.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,7 +17,10 @@ public class CompanyService {
     private final CompanyRepository companyRepository;
     private final JobRepository jobRepository;
 
-    public CompanyService(CompanyRepository companyRepository, JobRepository jobRepository) {
+    private final CurrentUser currentUser;
+
+    public CompanyService(CompanyRepository companyRepository, JobRepository jobRepository, CurrentUser currentUser) {
+        this.currentUser = currentUser;
         this.companyRepository = companyRepository;
         this.jobRepository = jobRepository;
     }
@@ -25,6 +28,7 @@ public class CompanyService {
     @Transactional
     public CompanyResponse create(CompanyCreateRequest request) {
         Company company = new Company();
+        company.setOwnerId(currentUser.id());
         company.setCompanyName(request.companyName());
         company.setAbout(request.about());
         company.setWebsiteUrl(request.websiteUrl());
@@ -36,7 +40,7 @@ public class CompanyService {
 
     @Transactional(readOnly = true)
     public List<CompanyResponse> list() {
-        return companyRepository.findAll(Sort.by(Sort.Direction.ASC, "companyName"))
+        return companyRepository.findAllByOwnerIdOrderByCompanyNameAsc(currentUser.id())
                 .stream().map(this::toResponse).toList();
     }
 
@@ -60,14 +64,14 @@ public class CompanyService {
     @Transactional
     public void delete(Integer id) {
         Company company = findCompany(id);
-        if (jobRepository.existsByCompany_Id(id)) {
+        if (jobRepository.existsByCompany_IdAndCompany_OwnerId(id, currentUser.id())) {
             throw new ConflictException("Cannot delete a company that still has jobs");
         }
         companyRepository.delete(company);
     }
 
     private Company findCompany(Integer id) {
-        return companyRepository.findById(id)
+        return companyRepository.findByIdAndOwnerId(id, currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Company not found: " + id));
     }
 

@@ -6,7 +6,9 @@ import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface InterviewRoundRepository extends JpaRepository<InterviewRound, UUID> {
-    List<InterviewRound> findAllByJob_IdOrderByScheduledAtAsc(Integer jobId);
+    List<InterviewRound> findAllByJob_Company_OwnerIdOrderByScheduledAtAsc(UUID ownerId);
 
-    Optional<InterviewRound> findByIdAndJob_Id(UUID id, Integer jobId);
+    List<InterviewRound> findAllByJob_IdAndJob_Company_OwnerIdOrderByScheduledAtAsc(Integer jobId, UUID ownerId);
+
+    Optional<InterviewRound> findByIdAndJob_IdAndJob_Company_OwnerId(UUID id, Integer jobId, UUID ownerId);
 }

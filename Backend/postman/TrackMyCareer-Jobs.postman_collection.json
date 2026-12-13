@@ -2,8 +2,12 @@
   "info": {
     "_postman_id": "8ca77a22-4c0e-4cfa-91e9-3c970a7065da",
     "name": "Track My Career - Jobs API",
-    "description": "Company and Job CRUD and list operations for the local Track My Career API. Company and Job IDs are integers. Create a company before creating jobs. The API does not require authentication.",
+    "description": "Company and Job CRUD for the signed-in user's workspace. Set accessToken in a private Postman environment to the user's Supabase access token. Create a company before creating jobs.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{accessToken}}", "type": "string" }]
   },
   "variable": [
     {

@@ -14,6 +14,8 @@ import com.Interview_Management.Backend.coverletter.dto.CoverLetterChatMessage;
 import com.Interview_Management.Backend.job.Job;
 import com.Interview_Management.Backend.job.JobRepository;
 import com.Interview_Management.Backend.service.CoverLetterChatService;
+import com.Interview_Management.Backend.security.CurrentUser;
+import java.util.UUID;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,15 +36,18 @@ class CoverLetterChatServiceTest {
     private Company company;
 
     private CoverLetterChatService service;
+    @Mock private CurrentUser currentUser;
 
     @BeforeEach
     void setUp() {
-        service = new CoverLetterChatService(jobRepository, aiCoverLetterService);
+        service = new CoverLetterChatService(jobRepository, aiCoverLetterService, currentUser);
     }
 
     @Test
     void generateUsesSelectedJobAndUserConversation() {
-        when(jobRepository.findById(8)).thenReturn(Optional.of(job));
+        UUID owner = UUID.randomUUID();
+        when(currentUser.id()).thenReturn(owner);
+        when(jobRepository.findByIdAndCompany_OwnerId(8, owner)).thenReturn(Optional.of(job));
         when(job.getJobTitle()).thenReturn("Software Engineer");
         when(job.getCompany()).thenReturn(company);
         when(job.getJobDescription()).thenReturn("Build reliable services.");

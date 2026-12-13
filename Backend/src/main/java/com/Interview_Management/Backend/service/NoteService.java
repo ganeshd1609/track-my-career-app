@@ -7,6 +7,7 @@ import com.Interview_Management.Backend.note.Note;
 import com.Interview_Management.Backend.note.NoteRepository;
 import com.Interview_Management.Backend.note.dto.NoteRequest;
 import com.Interview_Management.Backend.note.dto.NoteResponse;
+import com.Interview_Management.Backend.security.CurrentUser;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -17,14 +18,17 @@ public class NoteService {
     private final NoteRepository noteRepository;
     private final JobRepository jobRepository;
 
-    public NoteService(NoteRepository noteRepository, JobRepository jobRepository) {
+    private final CurrentUser currentUser;
+
+    public NoteService(NoteRepository noteRepository, JobRepository jobRepository, CurrentUser currentUser) {
+        this.currentUser = currentUser;
         this.noteRepository = noteRepository;
         this.jobRepository = jobRepository;
     }
 
     @Transactional(readOnly = true)
     public List<NoteResponse> listAll() {
-        return noteRepository.findAllByOrderByUpdatedAtDesc().stream()
+        return noteRepository.findAllByJob_Company_OwnerIdOrderByUpdatedAtDesc(currentUser.id()).stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -32,7 +36,7 @@ public class NoteService {
     @Transactional(readOnly = true)
     public List<NoteResponse> listForJob(Integer jobId) {
         requireJob(jobId);
-        return noteRepository.findAllByJob_IdOrderByUpdatedAtDesc(jobId).stream()
+        return noteRepository.findAllByJob_IdAndJob_Company_OwnerIdOrderByUpdatedAtDesc(jobId, currentUser.id()).stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -63,12 +67,12 @@ public class NoteService {
     }
 
     private Job requireJob(Integer jobId) {
-        return jobRepository.findById(jobId)
+        return jobRepository.findByIdAndCompany_OwnerId(jobId, currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found: " + jobId));
     }
 
     private Note findNote(UUID id) {
-        return noteRepository.findById(id)
+        return noteRepository.findByIdAndJob_Company_OwnerId(id, currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Note not found: " + id));
     }
 

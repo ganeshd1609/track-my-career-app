@@ -9,7 +9,7 @@ import com.Interview_Management.Backend.job.Job;
 import com.Interview_Management.Backend.job.JobRepository;
 import java.util.List;
 import java.util.UUID;
-import java.util.Comparator;
+import com.Interview_Management.Backend.security.CurrentUser;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,7 +18,11 @@ public class InterviewRoundService {
     private final InterviewRoundRepository interviewRoundRepository;
     private final JobRepository jobRepository;
 
-    public InterviewRoundService(InterviewRoundRepository interviewRoundRepository, JobRepository jobRepository) {
+    private final CurrentUser currentUser;
+
+    public InterviewRoundService(InterviewRoundRepository interviewRoundRepository, JobRepository jobRepository,
+                                 CurrentUser currentUser) {
+        this.currentUser = currentUser;
         this.interviewRoundRepository = interviewRoundRepository;
         this.jobRepository = jobRepository;
     }
@@ -26,15 +30,14 @@ public class InterviewRoundService {
     @Transactional(readOnly = true)
     public List<InterviewRoundResponse> list(Integer jobId) {
         requireJob(jobId);
-        return interviewRoundRepository.findAllByJob_IdOrderByScheduledAtAsc(jobId).stream()
+        return interviewRoundRepository.findAllByJob_IdAndJob_Company_OwnerIdOrderByScheduledAtAsc(jobId, currentUser.id()).stream()
                 .map(this::toResponse)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public List<InterviewRoundResponse> listAll() {
-        return interviewRoundRepository.findAll().stream()
-                .sorted(Comparator.comparing(InterviewRound::getScheduledAt))
+        return interviewRoundRepository.findAllByJob_Company_OwnerIdOrderByScheduledAtAsc(currentUser.id()).stream()
                 .map(this::toResponse)
                 .toList();
     }
@@ -61,13 +64,13 @@ public class InterviewRoundService {
     }
 
     private Job requireJob(Integer jobId) {
-        return jobRepository.findById(jobId)
+        return jobRepository.findByIdAndCompany_OwnerId(jobId, currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found: " + jobId));
     }
 
     private InterviewRound findRound(Integer jobId, UUID interviewId) {
         requireJob(jobId);
-        return interviewRoundRepository.findByIdAndJob_Id(interviewId, jobId)
+        return interviewRoundRepository.findByIdAndJob_IdAndJob_Company_OwnerId(interviewId, jobId, currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Interview round " + interviewId + " not found for job " + jobId));
     }

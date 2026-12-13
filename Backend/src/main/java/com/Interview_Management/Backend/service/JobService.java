@@ -20,6 +20,7 @@ import com.Interview_Management.Backend.job.dto.JobCreateRequest;
 import com.Interview_Management.Backend.job.dto.JobResponse;
 import com.Interview_Management.Backend.job.dto.JobUpdateRequest;
 import com.Interview_Management.Backend.job.dto.PagedResponse;
+import com.Interview_Management.Backend.security.CurrentUser;
 import java.time.LocalDate;
 import java.util.Set;
 import java.util.Comparator;
@@ -41,9 +42,11 @@ public class JobService {
     private final JobRepository jobRepository;
     private final CompanyRepository companyRepository;
     private final ApplicationActivityRepository activityRepository;
+    private final CurrentUser currentUser;
 
     public JobService(JobRepository jobRepository, CompanyRepository companyRepository,
-                      ApplicationActivityRepository activityRepository) {
+                      ApplicationActivityRepository activityRepository, CurrentUser currentUser) {
+        this.currentUser = currentUser;
         this.jobRepository = jobRepository;
         this.companyRepository = companyRepository;
         this.activityRepository = activityRepository;
@@ -51,7 +54,7 @@ public class JobService {
 
     @Transactional
     public JobResponse create(JobCreateRequest request) {
-        Company company = companyRepository.findById(request.companyId())
+        Company company = companyRepository.findByIdAndOwnerId(request.companyId(), currentUser.id())
                 .orElseThrow(() -> missingCompany(request.companyId()));
         Job job = new Job();
         applyCreateFields(job, request);
@@ -95,7 +98,7 @@ public class JobService {
             throw new InvalidRequestException("sortDirection must be asc or desc");
         }
         Pageable pageable = PageRequest.of(page, size, Sort.by(sortOrder, field));
-        Specification<Job> specification = Specification.<Job>unrestricted()
+        Specification<Job> specification = JobSpecifications.ownedBy(currentUser.id())
                 .and(JobSpecifications.search(search))
                 .and(JobSpecifications.status(status))
                 .and(JobSpecifications.company(companyId))
@@ -117,7 +120,7 @@ public class JobService {
         if (request.appliedDate() != null && job.getAppliedDate() == null) {
             throw new InvalidRequestException("appliedDate can be set only after the job is applied");
         }
-        Company company = companyRepository.findById(request.companyId())
+        Company company = companyRepository.findByIdAndOwnerId(request.companyId(), currentUser.id())
                 .orElseThrow(() -> missingCompany(request.companyId()));
         job.setJobTitle(request.jobTitle());
         job.setJobDescription(request.jobDescription());
@@ -161,7 +164,7 @@ public class JobService {
     }
 
     private Job findJob(Integer id) {
-        return jobRepository.findById(id)
+        return jobRepository.findByIdAndCompany_OwnerId(id, currentUser.id())
                 .orElseThrow(() -> new ResourceNotFoundException("Job not found: " + id));
     }
 
